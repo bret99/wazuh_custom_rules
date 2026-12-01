@@ -2,22 +2,23 @@
 <group name="browsing_history,">
   <rule id="100101" level="0"> <!-- Be careful to change level because if one have a lot of hosts it can generate a huge of events amount -->
     <decoded_as>json</decoded_as>
-    <field name="url_time">\.+</field>
-    <field name="url_address">\.+</field>
+    <field name="browser">\.+</field>
+    <field name="title">\.+</field>
+    <field name="profile">\.+</field>
     <options>no_full_log</options>
-    <description>Browsing history: user $(url_user) visited $(url_address) at browser $(url_browser).</description>
+    <description>Browsing history: user $(dstuser) visited $(url) at browser $(browser).</description>
   </rule>
 
   <rule id="100102" level="3">
     <if_sid>100101</if_sid>
     <hostname>SOME_HOSTNAME</hostname>  <!-- Substitute to actual hostname to get FULL browsing history, not only rule 100103 based -->
-    <description>Browsing history: user $(url_user) visited $(url_address) at browser $(url_browser).</description>
+    <description>Browsing history: user $(dstuser) visited $(url) at browser $(browser).</description>
   </rule>
 
   <!-- Get Google documents -->
   <rule id="100103" level="7">
     <if_sid>100101</if_sid>
-    <field name="url_address" type="pcre2">^https://docs\.google\.com/document/d/|^https://docs\.google\.com/spreadsheets/d/|^https://docs\.google\.com/presentation/d/|^https://docs\.google\.com/forms/d/|^https://drive\.google\.com/file/|^https://drive\.google\.com/drive/</field>
+    <url type="pcre2">^https://docs\.google\.com/document/d/|^https://docs\.google\.com/spreadsheets/d/|^https://docs\.google\.com/presentation/d/|^https://docs\.google\.com/forms/d/|^https://drive\.google\.com/file/|^https://drive\.google\.com/drive/</url>
     <description>User accessed a Google Document</description>
     <group>gdpr_IV_32.2,nist_800_53_SC.4,nist_800_53_AC.6,nist_800_53_SA.8,pci_dss_3,</group>
     <mitre>
@@ -32,7 +33,7 @@
   <!-- Get Yandex documents -->
   <rule id="100104" level="7">
     <if_sid>100101</if_sid>
-    <field name="url_address" type="pcre2">^https://disk\.yandex\.ru/d/|^https://yadi\.sk/d/|^https://disk\.yandex\.ru/i/|^https://yadi\.sk/i/</field>
+    <url type="pcre2">^https://disk\.yandex\.ru/d/|^https://yadi\.sk/d/|^https://disk\.yandex\.ru/i/|^https://yadi\.sk/i/</url>
     <description>User accessed a Yandex Disk shared resource</description>
     <group>gdpr_IV_32.2,nist_800_53_SC.4,nist_800_53_AC.6,nist_800_53_SA.8,pci_dss_3,</group>
     <mitre>
