@@ -34,10 +34,8 @@ Linux hosts
 
 copy install_dependencies.sh, install_browser_history_service.sh, systeminfocollect.py to target host
 ```
-chmod +x install_dependencies.sh
-chmod +x install_browser_history_service.sh
-./install_dependencies.sh
-./install_browser_history_service.sh
+chmod +x install_all.sh
+./install_all.sh
 ```
 
 One may use centralized method to run those ones (KSC for instatnce).
@@ -61,5 +59,5 @@ make Wazuh agents group called as one like and add the next lines to agent.conf:
 
 One actually may get concrete user browsing history for concrete period of time using (from Wazuh Indexer node by default):
 ```
-python3 get_user_browser_history.py
+python3 systeminfocollect.py
 ```
