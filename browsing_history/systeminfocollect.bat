@@ -11,7 +11,7 @@ param (
     [string]$SqlitePath = "C:\tools\sqlite3.exe",
     [string]$LogOutputPath = "C:\Windows\Temp\SystemInfoCollect\browsing_history.json",
     [string]$StateFilePath = "$env:ProgramData\WazuhAgent\history_state.json",
-    [int]$InitialLookbackMinutes = 10,
+    [int]$InitialLookbackMinutes = 60,
     [int]$BatchLimit = 500
 )
 
@@ -30,8 +30,10 @@ if (-not (Test-Path -Path $logDir)) {
 $state = @{}
 if (Test-Path -Path $StateFilePath) {
     try {
-        $rawState = [System.IO.File]::ReadAllText($StateFilePath, [System.Text.Encoding]::UTF8)
-        $state = $rawState | ConvertFrom-Json -AsHashtable
+        $rawState = [System.IO.File]::ReadAllText($StateFilePath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+        foreach ($p in $rawState.PSObject.Properties) {
+            $state[$p.Name] = [long]$p.Value
+        }
     } catch {
         $state = @{}
     }
