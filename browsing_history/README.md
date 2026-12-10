@@ -34,7 +34,7 @@ Linux hosts
 
 copy install_dependencies.sh, install_browser_history_service.sh, systeminfocollect.py to target host
 ```
-chmod +x install_all.sh
+chmod +x *.sh
 ./install_all.sh
 ```
 
