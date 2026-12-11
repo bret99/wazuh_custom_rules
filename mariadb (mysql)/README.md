@@ -62,7 +62,7 @@ mysql -e "SHOW VARIABLES LIKE 'plugin_dir';"
 
 ### 1. Create the MariaDB config file
 
-The stock file in this repo is [`mariadb/wazuh-audit.cnf`](mariadb/wazuh-audit.cnf). On an RPM-based
+The stock file in this repo is [`wazuh-audit.cnf`](wazuh-audit.cnf). On an RPM-based
 MariaDB the only include point is `!includedir /etc/my.cnf.d`, and **only `*.cnf` files are read** —
 `.bak`, `.preset` and `.rpmnew` are silently ignored.
 
