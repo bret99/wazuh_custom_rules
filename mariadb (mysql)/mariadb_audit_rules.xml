@@ -1,0 +1,88 @@
+<!--
+  MariaDB Audit Plugin (server_audit) rules for Wazuh 4.x
+  Place in /var/ossec/etc/rules/ on the Wazuh *manager*.
+
+  Rule IDs 102425-102434 (custom range). Check that the range is free before
+  installing:
+
+    grep -R "10242[5-9]\|10243[0-4]" /var/ossec/etc/rules/ /var/ossec/ruleset/rules/
+
+  Note on ordering: rule 102433 (account management) has a higher level than
+  102430 (DDL) on purpose. CREATE USER / ALTER USER / DROP USER also start
+  with a DDL verb, so the higher level wins and such statements are reported
+  as account-management events, not as schema changes.
+-->
+<group name="mariadb_audit,">
+
+  <rule id="102425" level="0">
+    <decoded_as>mariadb-audit</decoded_as>
+    <description>MariaDB audit event.</description>
+  </rule>
+
+  <rule id="102426" level="3">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.operation" type="pcre2">^CONNECT$</field>
+    <description>MariaDB: successful connection by $(mariadb.user) from $(mariadb.srcip).</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="102427" level="9">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.operation" type="pcre2">^FAILED_CONNECT$</field>
+    <description>MariaDB: failed connection by $(mariadb.user) from $(mariadb.srcip), error $(mariadb.retcode).</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="102428" level="0">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.operation" type="pcre2">^DISCONNECT$|^CHANGEUSER$</field>
+    <description>MariaDB: $(mariadb.operation) by $(mariadb.user).</description>
+  </rule>
+
+  <rule id="102429" level="6">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.operation" type="pcre2">^QUERY$</field>
+    <field name="mariadb.retcode" negate="yes" type="pcre2">^0$</field>
+    <description>MariaDB: failed statement by $(mariadb.user) on $(mariadb.db), error $(mariadb.retcode).</description>
+  </rule>
+
+  <!-- Higher level than 102430: CREATE/ALTER/DROP USER lands here, not in DDL. -->
+  <rule id="102433" level="9">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.retcode" type="pcre2">^0$</field>
+    <field name="mariadb.query" type="pcre2">^\s*(CREATE|DROP|ALTER|RENAME)\s+USER\s</field>
+    <description>MariaDB: account management by $(mariadb.user).</description>
+    <group>pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="102430" level="8">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.retcode" type="pcre2">^0$</field>
+    <field name="mariadb.query" type="pcre2">^\s*(CREATE|ALTER|DROP|TRUNCATE|RENAME)\s</field>
+    <description>MariaDB: DDL on $(mariadb.db) by $(mariadb.user).</description>
+    <group>pci_dss_10.2.7,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="102431" level="10">
+    <if_sid>102430</if_sid>
+    <field name="mariadb.query" type="pcre2">\b(mysql|sys)\.</field>
+    <description>MariaDB: DDL on system schema by $(mariadb.user).</description>
+    <group>pci_dss_10.2.7,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="102432" level="7">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.retcode" type="pcre2">^0$</field>
+    <field name="mariadb.query" type="pcre2">^\s*(GRANT|REVOKE|SET\s+PASSWORD)\s</field>
+    <description>MariaDB: DCL by $(mariadb.user) on $(mariadb.db).</description>
+    <group>pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="102434" level="3">
+    <if_sid>102425</if_sid>
+    <field name="mariadb.retcode" type="pcre2">^0$</field>
+    <field name="mariadb.query" type="pcre2">^\s*(UPDATE|DELETE)\s</field>
+    <description>MariaDB: DML on $(mariadb.db) by $(mariadb.user).</description>
+  </rule>
+
+</group>

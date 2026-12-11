@@ -1,0 +1,31 @@
+<!--
+  MariaDB Audit Plugin (server_audit) decoders for Wazuh 4.x
+  Place in /var/ossec/etc/decoders/ on the Wazuh *manager*.
+
+  Log format (CSV, one event per line, produced by server_audit with
+  server_audit_output_type = file):
+
+    20261210 20:10:24,SERVER,USER,HOST,CONNID,QUERYID,OPERATION,DB,'QUERY',RETCODE
+
+  Real examples:
+
+    20261210 20:10:24,077-portal-002,bitrix,localhost,58,0,CONNECT,bitrix,,0
+    20261210 20:10:16,077-portal-002,root,localhost,57,0,DISCONNECT,,,0
+    20261210 20:10:24,077-portal-002,bitrix,localhost,58,58770,QUERY,bitrix,'UPDATE b_user SET a=1',0
+    20261210 20:11:00,077-portal-002,baduser,10.1.2.3,71,0,FAILED_CONNECT,bitrix,,1045
+
+  IMPORTANT: use a single child decoder with a single regex.
+  Wazuh does not try the next sibling regex-only child when the first one
+  fails to match (see src/analysisd/decoders/decoder.c: it calls `return`
+  when nnode->get_next is 0). Two children (one for QUERY, one for
+  CONNECT) would make every CONNECT/FAILED_CONNECT fall through undecoded.
+-->
+<decoder name="mariadb-audit">
+  <prematch type="pcre2">^\d{8} \d\d:\d\d:\d\d,</prematch>
+</decoder>
+
+<decoder name="mariadb-audit-fields">
+  <parent>mariadb-audit</parent>
+  <regex type="pcre2">^\d{8} \d\d:\d\d:\d\d,([^,]*),([^,]*),([^,]*),(\d+),(\d+),([A-Z_]+),([^,]*),(?:'(.*)'|),(-?\d+)$</regex>
+  <order>mariadb.server,mariadb.user,mariadb.srcip,mariadb.connid,mariadb.queryid,mariadb.operation,mariadb.db,mariadb.query,mariadb.retcode</order>
+</decoder>
