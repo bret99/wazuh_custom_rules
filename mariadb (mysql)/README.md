@@ -165,7 +165,7 @@ will not save you).
 
 ### 5. Configure the agent
 
-Paste [`wazuh/agent-localfile.xml`](wazuh/agent-localfile.xml) into `/var/ossec/etc/ossec.conf`, inside
+Paste [`agent-localfile.xml`](agent-localfile.xml) into `/var/ossec/etc/ossec.conf`, inside
 `<ossec_config>`:
 
 ```xml
@@ -189,8 +189,8 @@ sudo /var/ossec/bin/wazuh-control restart
 ### 6. Install decoders and rules on the manager
 
 ```bash
-sudo install -m 0640 -o root -g wazuh wazuh/decoders/mariadb_audit_decoders.xml /var/ossec/etc/decoders/
-sudo install -m 0640 -o root -g wazuh wazuh/rules/mariadb_audit_rules.xml /var/ossec/etc/rules/
+sudo install -m 0640 -o root -g wazuh mariadb_audit_decoders.xml /var/ossec/etc/decoders/
+sudo install -m 0640 -o root -g wazuh mariadb_audit_rules.xml /var/ossec/etc/rules/
 grep -R "10242[5-9]\|10243[0-4]" /var/ossec/etc/rules/ /var/ossec/ruleset/rules/ || echo "range is free"
 sudo /var/ossec/bin/wazuh-control restart
 ```
@@ -363,23 +363,6 @@ There is **no** per-database or per-table filter in the plugin; only `server_aud
 
 Unrelated to this repository — these come from the stock ruleset (92910, 92151, 92057, 40101) and are
 harmless. They appear in `wazuh-logtest` output and in `ossec.log`.
-
----
-
-## 🧩 Project layout
-
-```
-mariadb/
-  wazuh-audit.cnf              plugin options for /etc/my.cnf.d/
-  logrotate-mariadb-audit      rotation for /etc/logrotate.d/
-wazuh/
-  agent-localfile.xml          <localfile> + <restrict> for the agent
-  decoders/
-    mariadb_audit_decoders.xml one parent, one child, one regex
-  rules/
-    mariadb_audit_rules.xml    rules 102425-102434
-LICENSE                        MIT
-```
 
 ---
 
