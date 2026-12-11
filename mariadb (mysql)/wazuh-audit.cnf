@@ -1,0 +1,23 @@
+[mysqld]
+# --- MariaDB Audit Plugin (server_audit) ---
+plugin_load_add               = server_audit
+server_audit_logging          = ON
+server_audit_output_type      = file
+server_audit_file_path        = /var/log/mysql/audit.log
+
+# CONNECT          - logins and failed logins (FAILED_CONNECT)
+# QUERY_DDL        - CREATE / ALTER / DROP / TRUNCATE / RENAME
+# QUERY_DML_NO_SELECT - INSERT, UPDATE, DELETE, REPLACE, CALL, LOAD (no SELECT)
+# QUERY_DCL        - GRANT / REVOKE / CREATE USER / DROP USER
+server_audit_events           = CONNECT,QUERY_DDL,QUERY_DML_NO_SELECT,QUERY_DCL
+
+# Rotation is handled by logrotate (copytruncate).
+# 0 = the plugin never rotates the file itself.
+server_audit_file_rotate_size = 100M
+server_audit_file_rotations   = 0
+
+# Service accounts that must not be audited (comma separated).
+server_audit_excl_users       = zbx_monitor,zabbix
+
+# Maximum length of the query text stored in a record (default 1024).
+server_audit_query_log_limit  = 1024

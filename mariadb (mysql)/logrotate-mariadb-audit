@@ -1,0 +1,19 @@
+/var/log/mysql/audit.log {
+    su mysql mysql
+
+    # Rotate daily, or earlier if the file grows past 500 MB.
+    daily
+    maxsize 500M
+
+    # Keep a month of history.
+    rotate 30
+
+    missingok
+    notifempty
+    compress
+    delaycompress
+
+    # copytruncate keeps the inode, so the running plugin keeps writing
+    # to the same, now truncated, file. No restart is needed.
+    copytruncate
+}
