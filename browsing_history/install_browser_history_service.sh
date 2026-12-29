@@ -173,8 +173,10 @@ EOF
             error "crontab not found and systemd absent; cannot schedule. Install cron and re-run."
             exit 1
         fi
-        ( crontab -l 2>/dev/null | grep -v "$INSTALL_DIR/systeminfocollect.py"
-          echo "17 * * * * SIC_OUTPUT=${OUTPUT_FILE} SIC_LOG=${LOG_FILE} SIC_STATE=/var/lib/systeminfocollect/state.json ${PY} ${INSTALL_DIR}/systeminfocollect.py >/dev/null 2>&1" ) | crontab -
+        ( crontab -l 2>/dev/null \
+            | grep -v "$INSTALL_DIR/systeminfocollect.py" \
+            | grep -v "# sic-collect"
+          echo "17 * * * * SIC_OUTPUT=${OUTPUT_FILE} SIC_LOG=${LOG_FILE} SIC_STATE=/var/lib/systeminfocollect/state.json ${PY} ${INSTALL_DIR}/systeminfocollect.py >/dev/null 2>&1 # sic-collect" ) | crontab -
         info "Hourly cron job installed."
         # start the cron daemon where there is no init to do it
         for d in crond cron; do
