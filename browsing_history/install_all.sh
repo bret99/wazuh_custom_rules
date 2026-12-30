@@ -10,6 +10,10 @@
 #   4) ежедневную очистку лога (state/watermark сохраняется);
 #   5) выполняет первый сбор.
 #
+# Повторный запуск поверх уже установленного сборщика безопасен:
+# state.json, /var/log/systeminfocollect.json и лог не удаляются,
+# обновляются только файлы коллектора и systemd-юниты.
+#
 # Файлы для установки должны лежать рядом со скриптом:
 #   install_dependencies.sh, install_browser_history_service.sh,
 #   systeminfocollect.py, clear_browsing_history.sh

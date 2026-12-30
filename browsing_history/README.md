@@ -66,6 +66,8 @@ sudo tail -n 20 /var/log/systeminfocollect.log
 
 The collector is incremental: on the first run it takes only visits made during the last 60 minutes (`SIC_LOOKBACK_MIN`), then collects only new visits newer than the saved watermark. Supported browsers include Firefox-family and Chromium-family browsers, including Chromium-GOST.
 
+Re-running `sudo ./install_all.sh` over an existing installation is safe: `/var/lib/systeminfocollect/state.json`, `/var/log/systeminfocollect.json` and the log are preserved; only the collector files and systemd units are updated.
+
 Uninstall:
 
 ```bash
