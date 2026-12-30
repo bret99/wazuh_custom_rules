@@ -32,10 +32,44 @@ make Wazuh agents group called as one like and add the next lines to agent.conf:
 
 Linux hosts
 
-copy install_dependencies.sh, install_browser_history_service.sh, systeminfocollect.py to target host
-```
+Copy the following files from `browsing_history/` to the target host (into one directory):
+
+* `install_all.sh`
+* `install_dependencies.sh`
+* `install_browser_history_service.sh`
+* `systeminfocollect.py`
+* `clear_browsing_history.sh`
+* `remove_browser_history_linux.sh` (optional, for uninstall)
+* `uninstall_all.sh` (optional, for uninstall)
+
+Then run as root:
+
+```bash
 chmod +x *.sh
-./install_all.sh
+sudo ./install_all.sh
+```
+
+The installer:
+* installs `python3`, the Python `sqlite3` module and `sqlite3` CLI;
+* installs the collector to `/opt/systeminfocollect`;
+* creates an hourly `systeminfocollect.timer` (or cron job if systemd is absent);
+* enables daily log cleanup at 03:30 (state/watermarks are preserved);
+* performs the first collection into `/var/log/systeminfocollect.json`.
+
+Check:
+
+```bash
+sudo systemctl status systeminfocollect.timer
+sudo cat /var/log/systeminfocollect.json
+sudo tail -n 20 /var/log/systeminfocollect.log
+```
+
+The collector is incremental: on the first run it takes only visits made during the last 60 minutes (`SIC_LOOKBACK_MIN`), then collects only new visits newer than the saved watermark. Supported browsers include Firefox-family and Chromium-family browsers, including Chromium-GOST.
+
+Uninstall:
+
+```bash
+sudo bash /opt/systeminfocollect/uninstall_all.sh
 ```
 
 One may use centralized method to run those ones (KSC for instatnce).
